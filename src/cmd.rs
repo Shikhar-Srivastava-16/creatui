@@ -1,4 +1,6 @@
+use crate::io::Error;
 use std::process::Command;
+use std::process::Output;
 
 /// Visibility of a repo can be one of two options
 #[derive(Debug, PartialEq, Eq, Default, Clone, Copy)]
@@ -22,42 +24,42 @@ pub enum Vis {
 #[derive(Debug, PartialEq, Eq, Default, Clone)]
 pub struct CmdConfig {
     /// Name of the repository
-    RepoName: String,
+    repo_name: String,
 
     /// --add-readme
     /// Add a README file to the new repository
     /// Type: Switch
-    ShouldAddReadme: bool,
+    should_add_readme: bool,
 
     ///-c, --clone
     /// Clone the new repository to the current directory
     /// type: switch
-    ShouldClone: bool,
+    should_clone: bool,
 
     ///-d, --description
     /// Description of the repository
     /// Type: string,  None => do not add
-    RepoDescription: Option<String>,
+    repo_description: Option<String>,
 
     ///    --disable-issues
     //    Disable issues in the new repository
     /// Type: switch
-    ShouldDisableIssues: bool,
+    should_disable_issues: bool,
 
     ///    --disable-wiki
     ///    Disable wiki in the new repository
     ///    Type: switch
-    ShouldDisableWiki: bool,
+    should_disable_wiki: bool,
 
     ///-g, --gitignore string
     /// Specify a gitignore template for the repository
     /// Type: String (future: dyn radio/list); None => do not add
-    Gitignore: Option<String>,
+    gitignore: Option<String>,
 
     ///-h, --homepage URL
     /// Repository home page URL
     /// Type: String (needs to be checked); None => do not add
-    HomePage: Option<String>,
+    home_page: Option<String>,
 
     ///    --include-all-branches
     ///    Include all branches from template repository
@@ -70,41 +72,42 @@ pub struct CmdConfig {
     should_internal: bool,
 
     ///-l, --license string
-    /// specify an Open Source License for the repository
+    /// specify an Open Source license for the repository
     /// Radio; None => do not add
-    License: Option<String>,
+    license: Option<String>,
 
     ///    --private | --public
     ///    Visibility
     ///    Type: Radio
-    RepoVisibility: Vis,
+    repo_visibility: Vis,
 
     /// --push
     /// Push local commits to the new repository
     /// Type: Switch (future: needs verification)
-    ShouldPushLocal: bool,
+    should_push_local: bool,
 
     ///-r, --remote string
     /// Specify remote name for the new repository
     /// string; None => `origin'
-    RemoteName: Option<String>,
+    remote_name: Option<String>,
 
     ///-s, --source string
     /// Specify path to local repository to use as source
     /// Type: String; None => .
-    LocalPath: Option<String>,
+    local_path: Option<String>,
 
     ///-t, --team name
     /// The name of the organization team to be granted access
     /// type: string (future: dynamic list)
-    OwnerTeam: String,
+    owner_team: String,
 
     ///-p, --template repository
     /// Make the new repository based on a template repository
     /// Type: String; None => no template
-    TemplateRepo: Option<String>,
+    template_repo: Option<String>,
 }
 
+/// Getters and Setters for the CmdConfig
 impl CmdConfig {
     pub fn new() -> Self {
         Self::default()
@@ -112,106 +115,106 @@ impl CmdConfig {
 
     // --- getters ---
 
-    pub fn repo_name(&self) -> &str {
-        &self.RepoName
-    }
+    // pub fn repo_name(&self) -> &str {
+    //     &self.repo_name
+    // }
 
-    pub fn should_add_readme(&self) -> bool {
-        self.ShouldAddReadme
-    }
+    // pub fn should_add_readme(&self) -> bool {
+    //     self.should_add_readme
+    // }
 
-    pub fn should_clone(&self) -> bool {
-        self.ShouldClone
-    }
+    // pub fn should_clone(&self) -> bool {
+    //     self.should_clone
+    // }
 
-    pub fn repo_description(&self) -> Option<&str> {
-        self.RepoDescription.as_deref()
-    }
+    // pub fn repo_description(&self) -> Option<&str> {
+    //     self.repo_description.as_deref()
+    // }
 
-    pub fn should_disable_issues(&self) -> bool {
-        self.ShouldDisableIssues
-    }
+    // pub fn should_disable_issues(&self) -> bool {
+    //     self.should_disable_issues
+    // }
 
-    pub fn should_disable_wiki(&self) -> bool {
-        self.ShouldDisableWiki
-    }
+    // pub fn should_disable_wiki(&self) -> bool {
+    //     self.should_disable_wiki
+    // }
 
-    pub fn gitignore(&self) -> Option<&str> {
-        self.Gitignore.as_deref()
-    }
+    // pub fn gitignore(&self) -> Option<&str> {
+    //     self.gitignore.as_deref()
+    // }
 
-    pub fn homepage(&self) -> Option<&str> {
-        self.HomePage.as_deref()
-    }
+    // pub fn homepage(&self) -> Option<&str> {
+    //     self.home_page.as_deref()
+    // }
 
-    pub fn should_include_branches(&self) -> bool {
-        self.should_include_branches
-    }
+    // pub fn should_include_branches(&self) -> bool {
+    //     self.should_include_branches
+    // }
 
-    pub fn should_internal(&self) -> bool {
-        self.should_internal
-    }
+    // pub fn should_internal(&self) -> bool {
+    //     self.should_internal
+    // }
 
-    pub fn license(&self) -> Option<&str> {
-        self.License.as_deref()
-    }
+    // pub fn license(&self) -> Option<&str> {
+    //     self.license.as_deref()
+    // }
 
-    pub fn repo_visibility(&self) -> Vis {
-        self.RepoVisibility
-    }
+    // pub fn repo_visibility(&self) -> Vis {
+    //     self.repo_visibility
+    // }
 
-    pub fn should_push_local(&self) -> bool {
-        self.ShouldPushLocal
-    }
+    // pub fn should_push_local(&self) -> bool {
+    //     self.should_push_local
+    // }
 
-    pub fn remote_name(&self) -> Option<&str> {
-        self.RemoteName.as_deref()
-    }
+    // pub fn remote_name(&self) -> Option<&str> {
+    //     self.remote_name.as_deref()
+    // }
 
-    pub fn local_path(&self) -> Option<&str> {
-        self.LocalPath.as_deref()
-    }
+    // pub fn local_path(&self) -> Option<&str> {
+    //     self.local_path.as_deref()
+    // }
 
-    pub fn owner_team(&self) -> &str {
-        &self.OwnerTeam
-    }
+    // pub fn owner_team(&self) -> &str {
+    //     &self.owner_team
+    // }
 
-    pub fn template_repo(&self) -> Option<&str> {
-        self.TemplateRepo.as_deref()
-    }
+    // pub fn template_repo(&self) -> Option<&str> {
+    //     self.template_repo.as_deref()
+    // }
 
     // --- setters ---
 
     pub fn set_repo_name(&mut self, value: impl Into<String>) {
-        self.RepoName = value.into();
+        self.repo_name = value.into();
     }
 
     pub fn set_should_add_readme(&mut self, value: bool) {
-        self.ShouldAddReadme = value;
+        self.should_add_readme = value;
     }
 
     pub fn set_should_clone(&mut self, value: bool) {
-        self.ShouldClone = value;
+        self.should_clone = value;
     }
 
     pub fn set_repo_description(&mut self, value: Option<String>) {
-        self.RepoDescription = value;
+        self.repo_description = value;
     }
 
     pub fn set_should_disable_issues(&mut self, value: bool) {
-        self.ShouldDisableIssues = value;
+        self.should_disable_issues = value;
     }
 
     pub fn set_should_disable_wiki(&mut self, value: bool) {
-        self.ShouldDisableWiki = value;
+        self.should_disable_wiki = value;
     }
 
     pub fn set_gitignore(&mut self, value: Option<String>) {
-        self.Gitignore = value;
+        self.gitignore = value;
     }
 
     pub fn set_homepage(&mut self, value: Option<String>) {
-        self.HomePage = value;
+        self.home_page = value;
     }
 
     pub fn set_should_include_branches(&mut self, value: bool) {
@@ -223,73 +226,76 @@ impl CmdConfig {
     }
 
     pub fn set_license(&mut self, value: Option<String>) {
-        self.License = value;
+        self.license = value;
     }
 
     pub fn set_repo_visibility(&mut self, value: Vis) {
-        self.RepoVisibility = value;
+        self.repo_visibility = value;
     }
 
     pub fn set_should_push_local(&mut self, value: bool) {
-        self.ShouldPushLocal = value;
+        self.should_push_local = value;
     }
 
     pub fn set_remote_name(&mut self, value: Option<String>) {
-        self.RemoteName = value;
+        self.remote_name = value;
     }
 
     pub fn set_local_path(&mut self, value: Option<String>) {
-        self.LocalPath = value;
+        self.local_path = value;
     }
 
     pub fn set_owner_team(&mut self, value: impl Into<String>) {
-        self.OwnerTeam = value.into();
+        self.owner_team = value.into();
     }
 
     pub fn set_template_repo(&mut self, value: Option<String>) {
-        self.TemplateRepo = value;
+        self.template_repo = value;
     }
+}
 
-    pub fn to_cmd(&self) -> Command {
+/// for running
+impl CmdConfig {
+    fn to_cmd(&self) -> Command {
         let mut cmd: Command = Command::new("gh");
-        cmd.args(["repo", "create", &self.RepoName, "-t", &self.OwnerTeam]);
+        cmd.args(["repo", "create", &self.repo_name, "-t", &self.owner_team]);
 
         // add description
-        if let Some(desc) = &self.RepoDescription {
+        if let Some(desc) = &self.repo_description {
             cmd.args(["-d", desc]);
         }
         // add license
-        if let Some(lic) = &self.License {
+        if let Some(lic) = &self.license {
             cmd.args(["-l", lic]);
         }
         // add remote
-        if let Some(r) = &self.RemoteName {
+        if let Some(r) = &self.remote_name {
             cmd.args(["-r", r]);
         }
         // add src
-        if let Some(r) = &self.LocalPath {
+        if let Some(r) = &self.local_path {
             cmd.args(["-s", r]);
         }
 
         //         -p, --template repository    Make the new repository based on a template repository
-        if let Some(t) = &self.TemplateRepo {
+        if let Some(t) = &self.template_repo {
             cmd.args(["-t", t]);
         }
         //         -g, --gitignore string       Specify a gitignore template for the repository
-        if let Some(gig) = &self.Gitignore {
+        if let Some(gig) = &self.gitignore {
             cmd.args(["-g", gig]);
         }
         //         -h, --homepage URL           Repository home page URL
-        if let Some(url) = &self.HomePage {
+        if let Some(url) = &self.home_page {
             cmd.args(["-h", url]);
         }
 
         // --disable-issues         Disable issues in the new repository
-        if self.ShouldDisableIssues {
+        if self.should_disable_issues {
             cmd.arg("--disable-issues");
         }
         // --disable-wiki           Disable wiki in the new repository
-        if self.ShouldDisableWiki {
+        if self.should_disable_wiki {
             cmd.arg("--disable-wiki");
         }
         // --include-all-branches   Include all branches from template repository
@@ -297,7 +303,7 @@ impl CmdConfig {
             cmd.arg("--include");
         }
         // --add-readme             Add a README file to the new repository
-        if self.ShouldDisableIssues {
+        if self.should_disable_issues {
             cmd.arg("--add-readme");
         }
         // --internal               Make the new repository internal
@@ -305,21 +311,26 @@ impl CmdConfig {
             cmd.arg("--internal");
         }
         // visibility
-        match &self.RepoVisibility {
+        match &self.repo_visibility {
             // --private                Make the new repository private
             Vis::Priv => cmd.arg("--private"),
             // --public                 Make the new repository public
             Vis::Pub => cmd.arg("--public"),
         };
         // --push                   Push local commits to the new repository
-        if self.ShouldPushLocal {
+        if self.should_push_local {
             cmd.arg("--push");
         }
         // -c, --clone                  Clone the new repository to the current directory
-        if self.ShouldClone {
+        if self.should_clone {
             cmd.arg("-c");
         }
 
         cmd
+    }
+
+    pub fn run(&self) -> Result<Output, Error> {
+        let mut command = self.to_cmd();
+        command.output()
     }
 }

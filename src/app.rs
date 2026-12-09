@@ -111,21 +111,21 @@ impl App {
         &self.fields
     }
 
-    pub fn fields_mut(&mut self) -> &mut [TextField] {
-        &mut self.fields
-    }
+    // pub fn fields_mut(&mut self) -> &mut [TextField] {
+    //     &mut self.fields
+    // }
 
-    pub fn field_keys(&self) -> &[FieldKey] {
-        &self.field_keys
-    }
+    // pub fn field_keys(&self) -> &[FieldKey] {
+    //     &self.field_keys
+    // }
 
     pub fn active_field(&self) -> usize {
         self.active_field
     }
 
-    pub fn active_field_key(&self) -> Option<FieldKey> {
-        self.field_keys.get(self.active_field).copied()
-    }
+    // pub fn active_field_key(&self) -> Option<FieldKey> {
+    //     self.field_keys.get(self.active_field).copied()
+    // }
 
     pub fn active_text_field(&self) -> Option<&TextField> {
         self.fields.get(self.active_field)
@@ -153,27 +153,27 @@ impl App {
 
     // --- setters ---
 
-    pub fn set_active_field(&mut self, index: usize) {
-        if !self.fields.is_empty() {
-            self.active_field = index.min(self.fields.len() - 1);
-        }
-    }
+    // pub fn set_active_field(&mut self, index: usize) {
+    //     if !self.fields.is_empty() {
+    //         self.active_field = index.min(self.fields.len() - 1);
+    //     }
+    // }
 
-    pub fn set_visibility(&mut self, visibility: Vis) {
-        self.visibility = visibility;
-    }
+    // pub fn set_visibility(&mut self, visibility: Vis) {
+    //     self.visibility = visibility;
+    // }
 
-    pub fn set_focus(&mut self, focus: Focus) {
-        self.focus = focus;
-    }
+    // pub fn set_focus(&mut self, focus: Focus) {
+    //     self.focus = focus;
+    // }
 
-    pub fn set_mode(&mut self, mode: InputMode) {
-        self.mode = mode;
-    }
+    // pub fn set_mode(&mut self, mode: InputMode) {
+    //     self.mode = mode;
+    // }
 
-    pub fn set_should_quit(&mut self, should_quit: bool) {
-        self.should_quit = should_quit;
-    }
+    // pub fn set_should_quit(&mut self, should_quit: bool) {
+    //     self.should_quit = should_quit;
+    // }
 
     /// Build a `CmdConfig` from the current text field values and visibility.
     pub fn to_cmd_config(&self) -> CmdConfig {
@@ -224,6 +224,13 @@ impl App {
                 if !self.fields.is_empty() {
                     self.active_field = self.fields.len() - 1;
                 }
+            }
+            KeyCode::Char('w') => {
+                let cmd_conf = self.to_cmd_config();
+                match cmd_conf.run() {
+                    Err(a) => eprintln!("err: {}", a),
+                    Ok(res) => eprintln!("res: {:#?}", res),
+                };
             }
             _ => {}
         }
