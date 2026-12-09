@@ -1,5 +1,6 @@
 mod app;
 mod cmd;
+mod text_field;
 mod ui;
 
 use std::io;
@@ -19,7 +20,7 @@ fn main() -> io::Result<()> {
 fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
     let mut app = App::new();
 
-    while !app.should_quit {
+    while !app.should_quit() {
         terminal.draw(|frame| ui::render(frame, &app))?;
 
         match event::read()? {
