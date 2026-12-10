@@ -72,23 +72,31 @@ fn render_fields(frame: &mut Frame, app: &App, area: Rect) {
             let value = if field.value().is_empty() {
                 Span::styled(
                     field.placeholder().to_string(),
-                    Style::default().fg(Color::DarkGray).add_modifier(Modifier::ITALIC),
+                    Style::default()
+                        .fg(Color::DarkGray)
+                        .add_modifier(Modifier::ITALIC),
                 )
             } else {
                 Span::styled(field.value().to_string(), Style::default().fg(Color::White))
             };
 
             let label_style = if is_active && focused {
-                Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)
+                Style::default()
+                    .fg(Color::Cyan)
+                    .add_modifier(Modifier::BOLD)
             } else if is_active {
-                Style::default().fg(Color::Green).add_modifier(Modifier::BOLD)
+                Style::default()
+                    .fg(Color::Green)
+                    .add_modifier(Modifier::BOLD)
             } else {
                 Style::default().fg(Color::Gray)
             };
 
             let marker = if is_active { "> " } else { "  " };
             let marker_style = if is_active {
-                Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD)
             } else {
                 Style::default().fg(Color::DarkGray)
             };
@@ -109,7 +117,11 @@ fn render_fields(frame: &mut Frame, app: &App, area: Rect) {
             let row = active.saturating_sub(start) as u16;
             if row < inner.height {
                 // Prefix rendered before the value: "> " + "*" + label + ": "
-                let prefix = format!("> {}{}: ", if field.required() { "*" } else { " " }, field.label());
+                let prefix = format!(
+                    "> {}{}: ",
+                    if field.required() { "*" } else { " " },
+                    field.label()
+                );
                 let prefix_width = prefix.chars().count() as u16;
                 let cursor_x = inner.x + prefix_width + field.cursor() as u16;
                 let cursor_y = inner.y + row;
@@ -142,9 +154,13 @@ fn render_visibility(frame: &mut Frame, app: &App, area: Rect) {
             let is_selected = app.visibility() == *vis;
             let marker = if is_selected { "(●)" } else { "( )" };
             let style = if is_selected && focused {
-                Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD)
             } else if is_selected {
-                Style::default().fg(Color::Green).add_modifier(Modifier::BOLD)
+                Style::default()
+                    .fg(Color::Green)
+                    .add_modifier(Modifier::BOLD)
             } else if focused {
                 Style::default().fg(Color::Gray)
             } else {
